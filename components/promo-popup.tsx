@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { Check, Copy, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// Launch promo. Flip PROMO_ACTIVE to false (or change the code) when it ends.
+// Launch promo, off for now. Set PROMO_ACTIVE to true to show it again.
 // Bumping DISMISS_KEY shows the popup again to people who closed an older one.
-const PROMO_ACTIVE = true;
+const PROMO_ACTIVE = false;
 const PROMO_CODE = "FIRST50";
 const DISMISS_KEY = "521-promo-first50-dismissed";
 const SHOW_DELAY_MS = 1500;
