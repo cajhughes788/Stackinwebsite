@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useState, type CSSProperties } from "react";
 import { Depth } from "@/components/depth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -95,11 +95,39 @@ function PricingSectionWithSearchParams({
   return <PricingSectionContent source={source} />;
 }
 
+// A launch-deal code (FIRST50) typed here, or claimed from the promo popup,
+// is sent with checkout and replaces the 30-day trial with a free year. Kept
+// in sessionStorage so it survives the trip through sign-up.
+export const PROMO_CODE_STORAGE_KEY = "521-promo-code";
+export const PROMO_CODE_EVENT = "521-promo-code";
+
 function PricingSectionContent({ source }: { source: AppSource | null }) {
   const router = useRouter();
   const { user, authLoading } = useAuth();
   const [activeTier, setActiveTier] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [showCodeBox, setShowCodeBox] = useState(false);
+
+  useEffect(() => {
+    const load = () => {
+      const saved = window.sessionStorage.getItem(PROMO_CODE_STORAGE_KEY);
+      if (saved) {
+        setPromoCode(saved);
+        setShowCodeBox(true);
+      }
+    };
+    load();
+    window.addEventListener(PROMO_CODE_EVENT, load);
+    return () => window.removeEventListener(PROMO_CODE_EVENT, load);
+  }, []);
+
+  function updatePromoCode(value: string) {
+    const code = value.toUpperCase().replace(/\s+/g, "");
+    setPromoCode(code);
+    if (code) window.sessionStorage.setItem(PROMO_CODE_STORAGE_KEY, code);
+    else window.sessionStorage.removeItem(PROMO_CODE_STORAGE_KEY);
+  }
 
   async function handleCheckout(tier: string) {
     setError("");
@@ -133,7 +161,13 @@ function PricingSectionContent({ source }: { source: AppSource | null }) {
     try {
       setActiveTier(tier);
       const idToken = await user.getIdToken();
-      const payload = source ? { tier, source } : { tier };
+      // Essential is already free, so a code only goes with Pro or Complete.
+      const code = tier !== "w2_basic" ? promoCode.trim() : "";
+      const payload = {
+        tier,
+        ...(source ? { source } : {}),
+        ...(code ? { promoCode: code } : {}),
+      };
 
       const response = await fetch(checkoutEndpoint, {
         method: "POST",
@@ -174,6 +208,37 @@ function PricingSectionContent({ source }: { source: AppSource | null }) {
             Start with your paychecks for free. Pro is for business income. Complete puts both in one place. No
             hidden fees.
           </p>
+          <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground">
+            Pro and Complete start with 30 days free.
+          </p>
+          <div className="mx-auto mt-4 max-w-xs">
+            {showCodeBox ? (
+              <label className="block text-left text-sm text-muted-foreground">
+                Promo code
+                <input
+                  type="text"
+                  value={promoCode}
+                  onChange={(event) => updatePromoCode(event.target.value)}
+                  placeholder="e.g. FIRST50"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="mt-1 h-11 w-full rounded-lg border border-border bg-background px-3 font-mono tracking-[0.15em] text-foreground"
+                />
+                <span className="mt-1 block text-xs">
+                  Applies when you choose Pro or Complete, instead of the 30-day trial.
+                </span>
+              </label>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowCodeBox(true)}
+                className="text-sm text-primary underline underline-offset-2"
+              >
+                Have a code?
+              </button>
+            )}
+          </div>
           {error ? <p className="mt-4 text-sm text-red-400">{error}</p> : null}
         </div>
 

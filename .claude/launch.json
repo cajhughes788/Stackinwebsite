@@ -20,6 +20,16 @@
       ],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "static-out",
+      "runtimeExecutable": "/Users/cajetanhughes/.nvm/versions/node/v20.20.2/bin/node",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/-Users-cajetanhughes--claude-spares-spare-mHAvXY/9734148e-15df-4dac-a19e-01e21054be44/scratchpad/serve.mjs",
+        "out",
+        "4310"
+      ],
+      "port": 4310
     }
   ]
 }

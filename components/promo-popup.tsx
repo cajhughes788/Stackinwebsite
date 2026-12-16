@@ -84,6 +84,9 @@ export function PromoPopup() {
   }
 
   function claim() {
+    // Fills the code box on the pricing section (components/pricing-section.tsx).
+    window.sessionStorage.setItem("521-promo-code", PROMO_CODE);
+    window.dispatchEvent(new Event("521-promo-code"));
     dismiss();
     if (pathname === "/") {
       document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
@@ -122,7 +125,7 @@ export function PromoPopup() {
           Get your first year free
         </h2>
         <p id="promo-desc" className="mb-6 text-sm text-muted-foreground">
-          Use this code at checkout on Pro or Complete for a full year of 521, free. While it lasts.
+          Enter this code when you choose Pro or Complete for a full year of 521, free. While it lasts.
         </p>
 
         <button
